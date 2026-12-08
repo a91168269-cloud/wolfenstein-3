@@ -11,12 +11,11 @@ jobs:
       options: --user root
     steps:
       - uses: actions/checkout@v4
-      - name: Install Android SDK Build-Tools & Build APK
+      - name: Build APK
         run: |
-          mkdir -p ~/.buildozer/android/platform/android-sdk
-          yes | /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk "platform-tools" "platforms;android-33" "build-tools;34.0.0" || true
-          python3 -m pip install --upgrade buildozer
-          python3 -m buildozer -v android debug
+          yes | /home/user/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager "build-tools;34.0.0" || true
+          sed -i 's/36.0.0-rc1/34.0.0/g' /home/user/.venv/lib/python3.14/site-packages/buildozer/targets/android.py || true
+          buildozer -v android debug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
