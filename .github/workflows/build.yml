@@ -24,7 +24,8 @@ jobs:
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root=$ANDROID_HOME "platform-tools" "platforms;android-33" "build-tools;34.0.0" "ndk;25.2.9519653"
       - name: Build APK with p4a directly
         run: |
-          pip install --upgrade pip cython==0.29.36 python-for-android
+          export PIP_NO_BUILD_ISOLATION=1
+          pip install --upgrade pip cython==0.29.36 python-for-android==2024.1.21
           mkdir -p app_src dist_apk
           cp main.py icon.png app_src/
           cp -r textures sounds app_src/
