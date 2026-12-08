@@ -10,6 +10,7 @@ requirements = python3,kivy==2.3.0,sdl2_mixer
 orientation = landscape
 fullscreen = 1
 android.archs = arm64-v8a
+android.build_tools = 34.0.0
 android.accept_sdk_license = True
 icon.filename = %(source.dir)s/icon.png
 
