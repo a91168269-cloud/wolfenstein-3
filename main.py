@@ -376,7 +376,7 @@ class WolfGame(Widget):
             gtex = t_ck if self.cock_t > 0 else (t_rl if self.rel_t > 0 else (t_fr if self.shoot_flash > 0 else t_idle))
             Color(1, 1, 1, 1); Rectangle(texture=gtex, pos=(W / 2 - gsz / 2, 0), size=(gsz, gsz))
             w_name = ("FISTS", "PISTOL", "SHOTGUN", "MP40 SMG", "RPG-7", "MINIGUN")[w]
-            st_txt = "CHAMBERING..." if self.cock_t > 0 else (("RELOADING..." if self.rel_t > 0 else (w_name if w == 0 else ("PRESS C (BOLT)!" if not self.w_cocked[w] else f"{w_name}: {self.w_ammo[w]}/{self.w_max[w]}")))
+            st_txt = "CHAMBERING..." if self.cock_t > 0 else (("RELOADING..." if self.rel_t > 0 else (w_name if w == 0 else ("PRESS C (BOLT)!" if not self.w_cocked[w] else f"{w_name}: {self.w_ammo[w]}/{self.w_max[w]}"))))
             self.txt(st_txt, W / 2, H - 55, 16, (1, 0.85, 0.2, 1))
             self.txt("+", W / 2, H / 2, 28, (0, 1, 0.5, 1))
             if self.touch_mode:
