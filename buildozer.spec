@@ -6,7 +6,7 @@ source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,wav,mp3,ogg
 source.exclude_dirs = tests,bin,backup,scrapped,.kivy,.github
 version = 1.0
-requirements = python3==3.11.6,kivy==2.3.0,sdl2_mixer
+requirements = python3,kivy==2.3.1,sdl2_mixer
 orientation = landscape
 fullscreen = 1
 android.archs = arm64-v8a
