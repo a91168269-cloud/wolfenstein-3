@@ -26,7 +26,7 @@ jobs:
         run: |
           export PIP_NO_BUILD_ISOLATION=1
           pip install --upgrade pip cython==0.29.36 python-for-android==2024.1.21
-          mkdir -p app_src dist_apk
+          mkdir -p app_src
           cp main.py icon.png app_src/
           cp -r textures sounds app_src/
           if [ -d sounds2 ]; then cp -r sounds2 app_src/; fi
@@ -44,13 +44,12 @@ jobs:
             --ndk-dir=$ANDROID_HOME/ndk/25.2.9519653 \
             --android-api=33 \
             --ndk-api=21 \
-            --dist-name=wolfenstein3 \
-            --output-dir=dist_apk
+            --dist-name=wolfenstein3
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: wolfenstein3-android-apk
-          path: dist_apk/*.apk
+          path: "*.apk"
 
   build-windows:
     runs-on: windows-latest
