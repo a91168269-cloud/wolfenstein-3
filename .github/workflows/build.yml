@@ -11,9 +11,9 @@ jobs:
       options: --user root
     steps:
       - uses: actions/checkout@v4
-      - name: Patch SDKManager & Build APK
+      - name: Build APK
         run: |
-          python3 -c 'import buildozer, pathlib; p = pathlib.Path(buildozer.__file__).parent / "targets" / "android.py"; txt = p.read_text(); p.write_text(txt.replace("build-tools;", "build-tools;34.0.0\" #"))'
+          sed -i 's/f"build-tools;{latest_v_build_tools}"/"build-tools;34.0.0"/g' /home/user/.venv/lib/python3.14/site-packages/buildozer/targets/android.py
           buildozer -v android debug
       - name: Upload APK
         uses: actions/upload-artifact@v4
