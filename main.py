@@ -323,7 +323,7 @@ class WolfGame(Widget):
             mk_x = max(-1.0, min(1.0, self.move_kx + kb_strf + self.joy_axes[0]))
             self.pa += lk * 2.8 * dt
             max_p = H * 0.45
-            self.pitch = max(-max_p, min(max_p, self.pitch + lk_y * H * 0.9 * dt))
+            self.pitch = max(-max_p, min(max_p, self.pitch - lk_y * H * 0.9 * dt))
             fwd, strf = mk_y * 3.8 * dt, mk_x * 3.0 * dt
             nx, ny = self.px + math.cos(self.pa) * fwd - math.sin(self.pa) * strf, self.py + math.sin(self.pa) * fwd + math.cos(self.pa) * strf
             if world_map[int(self.py)][int(nx)] == "0": self.px = nx
