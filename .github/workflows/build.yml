@@ -53,6 +53,7 @@ jobs:
 
   build-windows:
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python
@@ -64,14 +65,13 @@ jobs:
           pip install --upgrade pip
           pip install kivy==2.3.0 pyinstaller
       - name: Build Windows EXE
-        shell: cmd
         run: |
           pyinstaller --noconsole --onefile --name Wolfenstein3 main.py
-          mkdir release
-          copy dist\Wolfenstein3.exe release\
-          xcopy /E /I textures release\textures\
-          xcopy /E /I sounds release\sounds\
-          if exist sounds2 xcopy /E /I sounds2 release\sounds2\
+          New-Item -ItemType Directory -Force -Path release
+          Copy-Item dist\Wolfenstein3.exe release\
+          Copy-Item -Recurse -Force textures release\textures
+          Copy-Item -Recurse -Force sounds release\sounds
+          if (Test-Path sounds2) { Copy-Item -Recurse -Force sounds2 release\sounds2 }
       - name: Upload Windows ZIP
         uses: actions/upload-artifact@v4
         with:
