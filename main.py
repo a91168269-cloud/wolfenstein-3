@@ -2,6 +2,12 @@ import os
 import math
 from kivy.core.image import Image as CoreImage
 BASE = os.path.dirname(os.path.abspath(__file__))
+EXT_DIR = "/storage/emulated/0/Android/data/org.wolfenstein.wolfenstein3/files"
+try:
+    os.makedirs(os.path.join(EXT_DIR, "textures"), exist_ok=True)
+    os.makedirs(os.path.join(EXT_DIR, "sounds"), exist_ok=True)
+except Exception:
+    pass
 
 from kivy.app import App
 from kivy.uix.widget import Widget
@@ -13,31 +19,58 @@ from kivy.core.window import Window
 from kivy.metrics import dp
 
 world_map = [
-    "111111111111111111111111", "100000100000000400000001", "100000100000000400000001",
-    "100100000100000000040001", "100000100000000400000001", "111011111112221144404441",
-    "100000000002020150000051", "100000000002020150050051", "100100000002020150000051",
-    "100000000002020155505551", "111111111112021100000001", "100000000002020000010001",
-    "100100100002020100000001", "100000000002020111101111", "111011111112021133303331",
-    "100000000000000130000031", "100000000000000130000031", "100100000100000130000031",
-    "100000000000000000000031", "100000000100000130000031", "100100000000000130000031",
-    "100000000000000130000031", "100000000000000133333331", "111111111111111111111111"
+    "111111111111111111111111111111",
+    "100000100000000400000001600001",
+    "100000100000000400000001600001",
+    "100100000100000000040001606601",
+    "100000100000000400000001600001",
+    "111011111112221144404441660661",
+    "100000000002020150000051000001",
+    "100000000002020150050051006601",
+    "100100000002020150000051000001",
+    "100000000002020155505551660661",
+    "111111111112021100000001600001",
+    "100000000002020000010001600001",
+    "100100100002020100000001600001",
+    "100000000002020111101111660661",
+    "111011111112021133303331000001",
+    "100000000000000130000031066601",
+    "100000000000000130000031000001",
+    "100100000100000130000031660661",
+    "100000000000000000000031600001",
+    "100000000100000130000031600001",
+    "100100000000000130000031600001",
+    "100000000000000130000031666661",
+    "100000000000000133303331600001",
+    "111111011111111111101111600001",
+    "600000000000600000000000000001",
+    "606660006660606660006660666601",
+    "600000000000000000000000000001",
+    "606660006660606660006660666601",
+    "600000000000600000000000000001",
+    "666666666666666666666666666661"
 ]
 props = [
     (2.5, 2.5, "p"), (4.5, 2.5, "c"), (8.5, 2.5, "p"), (17.5, 2.5, "c"), (20.5, 3.5, "p"),
     (11.5, 6.5, "t"), (13.5, 6.5, "t"), (11.5, 11.5, "t"), (13.5, 11.5, "t"),
     (17.5, 7.5, "t"), (21.5, 7.5, "t"), (4.5, 16.5, "p"), (8.5, 19.5, "c"),
-    (18.5, 16.5, "p"), (21.5, 16.5, "p"), (18.5, 20.5, "p"), (21.5, 20.5, "p")
+    (18.5, 16.5, "p"), (21.5, 16.5, "p"), (18.5, 20.5, "p"), (21.5, 20.5, "p"),
+    (26.5, 2.5, "t"), (26.5, 11.5, "p"), (26.5, 19.5, "c"), (4.5, 26.5, "t"), (15.5, 26.5, "c"), (24.5, 26.5, "t")
 ]
 
 def load_tex(fn):
+    ext_p = os.path.join(EXT_DIR, "textures", fn)
+    if os.path.exists(ext_p):
+        return CoreImage(ext_p).texture
     return CoreImage(os.path.join(BASE, "textures", fn)).texture
 
 def load_snd(fn, fallback=None):
-    for folder in ("sounds", "sounds2"):
-        p = os.path.join(BASE, folder, fn)
-        snd = SoundLoader.load(p + ".wav") or SoundLoader.load(p + ".mp3")
-        if snd:
-            return snd
+    for root in (EXT_DIR, BASE):
+        for folder in ("sounds", "sounds2"):
+            p = os.path.join(root, folder, fn)
+            snd = SoundLoader.load(p + ".wav") or SoundLoader.load(p + ".mp3")
+            if snd:
+                return snd
     return fallback
 
 class WolfGame(Widget):
@@ -74,7 +107,6 @@ class WolfGame(Widget):
             on_joy_button_down=self.on_joy_btn_down, on_joy_button_up=self.on_joy_btn_up
         )
         Clock.schedule_interval(self.update, 1.0 / 60.0)
-
     def reset_game(self):
         self.px, self.py, self.pa, self.pitch = 1.5, 1.5, 0.0, 0.0
         self.player_hp, self.hurt_flash, self.shoot_flash, self.win_played = 100, 0, 0, False
@@ -89,6 +121,9 @@ class WolfGame(Widget):
             {"x": 19.5, "y": 7.5, "hp": 75, "b": False, "cd": 0.0},
             {"x": 6.5, "y": 17.5, "hp": 60, "b": False, "cd": 0.0},
             {"x": 13.5, "y": 18.5, "hp": 75, "b": False, "cd": 0.0},
+            {"x": 26.5, "y": 8.5, "hp": 80, "b": False, "cd": 0.0},
+            {"x": 8.5, "y": 26.5, "hp": 80, "b": False, "cd": 0.0},
+            {"x": 21.5, "y": 26.5, "hp": 90, "b": False, "cd": 0.0},
             {"x": 20.0, "y": 20.0, "hp": 260, "b": True, "cd": 0.0}
         ]
 
@@ -134,6 +169,7 @@ class WolfGame(Widget):
             self.fire_touch = uid
             self.fire()
             self.auto_cd = 0.06 if self.cur_w == 5 else 0.12
+
     def on_key_down(self, win, key, scancode, codepoint, modifier):
         self.touch_mode = False
         self.keys.add(key)
@@ -165,7 +201,7 @@ class WolfGame(Widget):
                 dx, dy = pos[0] - self.last_mx, pos[1] - self.last_my
                 self.pa += dx * 0.0045
                 max_p = Window.height * 0.45
-                self.pitch = max(-max_p, min(max_p, self.pitch + dy * 1.1))
+                self.pitch = max(-max_p, min(max_p, self.pitch - dy * 1.1))
             self.last_mx, self.last_my = pos[0], pos[1]
 
     def on_joy_axis(self, win, stickid, axisid, value):
@@ -219,7 +255,6 @@ class WolfGame(Widget):
         if math.hypot(touch.x - lx, touch.y - ly) < sr * 1.45 and self.look_touch is None:
             self.look_touch = touch.uid; self.set_stick(touch.x, touch.y, False); return True
         return super().on_touch_down(touch)
-
     def on_touch_move(self, touch):
         if touch.uid == self.move_touch: self.set_stick(touch.x, touch.y, True); return True
         if touch.uid == self.look_touch: self.set_stick(touch.x, touch.y, False); return True
@@ -287,6 +322,8 @@ class WolfGame(Widget):
         Color(*col); Rectangle(texture=tex, pos=(x - tex.width / 2, y - tex.height / 2), size=tex.size)
 
     def get_zone(self):
+        if self.py >= 24: return "UNDERGROUND TUNNELS"
+        if self.px >= 24: return "BUNKER REACTOR"
         if self.px > 15 and self.py < 6: return "ARMORY"
         if self.px > 15 and 6 <= self.py <= 11: return "SECRET LAB"
         if 11 <= self.px <= 14 and 5 <= self.py <= 14: return "GRAND STAIRS"
@@ -302,7 +339,7 @@ class WolfGame(Widget):
                 Color(0.65, 0.12, 0.12); Rectangle(pos=(W / 2 - 220, H * 0.56), size=(440, 110))
                 Color(0.14, 0.14, 0.20); Rectangle(pos=(W / 2 - 214, H * 0.56 + 6), size=(428, 98))
                 self.txt("WOLFENSTEIN 3", W / 2, H * 0.65, 36, (1, 0.25, 0.25, 1))
-                self.txt("FULL ARSENAL EDITION", W / 2, H * 0.59, 16, (0.9, 0.85, 0.4, 1))
+                self.txt("V1.2 BUNKER EXPANSION", W / 2, H * 0.59, 16, (0.9, 0.85, 0.4, 1))
                 Color(0.85, 0.15, 0.15); Rectangle(pos=(W / 2 - 140, H * 0.36 - 42), size=(280, 84))
                 self.txt("PLAY", W / 2, H * 0.36, 30, (1, 1, 1, 1))
                 self.txt("WASD / STICK: MOVE | R: RELOAD | C: BOLT | W/TAB: WEAPON", W / 2, H * 0.18, 14, (0.75, 0.75, 0.85, 1))
@@ -332,7 +369,7 @@ class WolfGame(Widget):
                 if e["hp"] <= 0: continue
                 dx, dy = self.px - e["x"], self.py - e["y"]
                 dist = math.hypot(dx, dy)
-                if 1.1 < dist < 6.0:
+                if 1.1 < dist < 6.5:
                     spd = (1.6 if e["b"] else 1.25) * dt
                     ex, ey = e["x"] + dx / dist * spd, e["y"] + dy / dist * spd
                     if world_map[int(e["y"])][int(ex)] == "0": e["x"] = ex
@@ -352,12 +389,17 @@ class WolfGame(Widget):
             for i in range(rays):
                 ra = (self.pa - fov / 2) + (i / rays) * fov
                 d, ht, sa, ca = 0.0, "0", math.sin(ra), math.cos(ra)
-                while ht == "0" and d < 18:
+                while ht == "0" and d < 20:
                     d += 0.07
-                    ht = world_map[max(0, min(23, int(self.py + sa * d)))][max(0, min(23, int(self.px + ca * d)))]
+                    ht = world_map[max(0, min(29, int(self.py + sa * d)))][max(0, min(29, int(self.px + ca * d)))]
                 d *= math.cos(ra - self.pa); zb.append(d)
-                wh = min(H * 2, H / (d + 0.001)); sh = max(0.15, min(0.95, 1.0 - d * 0.06))
-                col = (sh * 0.35, sh * 0.65, sh * 0.95) if ht == "2" else (sh * 0.95, sh * 0.78, sh * 0.2) if ht == "3" else (sh * 0.3, sh * 0.85, sh * 0.45) if ht == "4" else (sh * 0.75, sh * 0.35, sh * 0.9) if ht == "5" else (sh, sh * 0.42, sh * 0.42)
+                wh = min(H * 2, H / (d + 0.001)); sh = max(0.15, min(0.95, 1.0 - d * 0.05))
+                if ht == "2": col = (sh * 0.35, sh * 0.65, sh * 0.95)
+                elif ht == "3": col = (sh * 0.95, sh * 0.78, sh * 0.2)
+                elif ht == "4": col = (sh * 0.3, sh * 0.85, sh * 0.45)
+                elif ht == "5": col = (sh * 0.75, sh * 0.35, sh * 0.9)
+                elif ht == "6": col = (sh * 0.15, sh * 0.85, sh * 0.85)
+                else: col = (sh, sh * 0.42, sh * 0.42)
                 Color(*col); Rectangle(pos=(i * rw, hz - wh / 2), size=(rw + 1, wh))
             sp = [(math.hypot(x - self.px, y - self.py), x, y, t, 0) for x, y, t in props] + [(math.hypot(e["x"] - self.px, e["y"] - self.py), e["x"], e["y"], "boss" if e["b"] else "guard", e["hp"]) for e in self.enemies if e["hp"] > 0]
             for sd, sx, sy, st, shp in sorted(sp, key=lambda s: s[0], reverse=True):
