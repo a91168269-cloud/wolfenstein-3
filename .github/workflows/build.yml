@@ -66,6 +66,7 @@ jobs:
           pip install kivy==2.3.0 pyinstaller
       - name: Build Windows EXE
         run: |
+          $env:KIVY_GL_BACKEND = "angle_sdl2"
           pyinstaller --noconsole --onefile --name Wolfenstein3 main.py
           New-Item -ItemType Directory -Force -Path release
           Copy-Item dist\Wolfenstein3.exe release\
