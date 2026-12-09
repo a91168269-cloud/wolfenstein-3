@@ -34,7 +34,7 @@ jobs:
             --private app_src \
             --package=org.wolfenstein.wolfenstein3 \
             --name="Wolfenstein 3" \
-            --version=1.0 \
+            --version=1.1 \
             --bootstrap=sdl2 \
             --requirements=hostpython3==3.10.12,python3==3.10.12,kivy==2.3.0,sdl2_mixer \
             --arch=arm64-v8a \
