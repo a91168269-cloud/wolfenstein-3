@@ -48,8 +48,7 @@ class WolfGame(Widget):
         self.lbl_cache = {}
         self.keys = set()
         self.joy_axes = [0.0, 0.0, 0.0, 0.0]
-        self.last_mx = None
-        self.last_my = None
+        self.last_mx, self.last_my = None, None
         self.move_touch, self.move_kx, self.move_ky = None, 0.0, 0.0
         self.look_touch, self.look_kx, self.look_ky = None, 0.0, 0.0
         self.fire_touch, self.auto_cd = None, 0.0
@@ -92,6 +91,7 @@ class WolfGame(Widget):
             {"x": 13.5, "y": 18.5, "hp": 75, "b": False, "cd": 0.0},
             {"x": 20.0, "y": 20.0, "hp": 260, "b": True, "cd": 0.0}
         ]
+
     def get_ui(self):
         b = min(Window.width, Window.height)
         sr, fr, sh = max(75.0, b * 0.17), max(62.0, b * 0.14), dp(60)
@@ -134,7 +134,6 @@ class WolfGame(Widget):
             self.fire_touch = uid
             self.fire()
             self.auto_cd = 0.06 if self.cur_w == 5 else 0.12
-
     def on_key_down(self, win, key, scancode, codepoint, modifier):
         self.touch_mode = False
         self.keys.add(key)
@@ -163,8 +162,7 @@ class WolfGame(Widget):
     def on_mouse_pos(self, win, pos):
         if not self.in_menu and not self.touch_mode:
             if self.last_mx is not None:
-                dx = pos[0] - self.last_mx
-                dy = pos[1] - self.last_my
+                dx, dy = pos[0] - self.last_mx, pos[1] - self.last_my
                 self.pa += dx * 0.0045
                 max_p = Window.height * 0.45
                 self.pitch = max(-max_p, min(max_p, self.pitch + dy * 1.1))
@@ -221,6 +219,7 @@ class WolfGame(Widget):
         if math.hypot(touch.x - lx, touch.y - ly) < sr * 1.45 and self.look_touch is None:
             self.look_touch = touch.uid; self.set_stick(touch.x, touch.y, False); return True
         return super().on_touch_down(touch)
+
     def on_touch_move(self, touch):
         if touch.uid == self.move_touch: self.set_stick(touch.x, touch.y, True); return True
         if touch.uid == self.look_touch: self.set_stick(touch.x, touch.y, False); return True
@@ -375,29 +374,31 @@ class WolfGame(Widget):
             if self.hurt_flash > 0: Color(0.9, 0.1, 0.1, 0.35); Rectangle(pos=(0, 0), size=(W, H)); self.hurt_flash -= 1
             if not any(e["b"] and e["hp"] > 0 for e in self.enemies): self.txt("BOSS DEFEATED! YOU WIN!", W / 2, H - 105, 26, (0, 1, 0.5, 1))
             elif self.player_hp <= 0: self.txt("WASTED! FIRE / SPACE TO RESTART", W / 2, H / 2 + 50, 24, (1, 0.2, 0.2, 1))
-self.txt(f"HP: {self.player_hp} | {self.get_zone()}", W / 2, H - 28, 18, (0.2, 1, 0.4, 1) if self.player_hp > 35 else (1, 0.25, 0.25, 1))
-if self.rel_t > 0: self.rel_t -= 1
-if self.cock_t > 0: self.cock_t -= 1
-if self.shoot_flash > 0: self.shoot_flash -= 1
-w = self.cur_w
-gsz = min(W, H) * 0.58
-t_idle, t_fr, t_rl, t_ck = self.tex[w]
-gtex = t_ck if self.cock_t > 0 else (t_rl if self.rel_t > 0 else (t_fr if self.shoot_flash > 0 else t_idle))
-Color(1, 1, 1, 1); Rectangle(texture=gtex, pos=(W / 2 - gsz / 2, 0), size=(gsz, gsz))
-w_name = ("FISTS", "PISTOL", "SHOTGUN", "MP40 SMG", "RPG-7", "MINIGUN")[w]
-st_txt = "CHAMBERING..." if self.cock_t > 0 else ("RELOADING..." if self.rel_t > 0 else (w_name if w == 0 else ("PRESS C (BOLT)!" if not self.w_cocked[w] else f"{w_name}: {self.w_ammo[w]}/{self.w_max[w]}")))
-self.txt(st_txt, W / 2, H - 55, 16, (1, 0.85, 0.2, 1))
-self.txt("+", W / 2, H / 2, 28, (0, 1, 0.5, 1))
-if self.touch_mode:
-sr, kr, fr, mx, my, lx, ly, fx, fy, rx, ry, cx, cy, wx, wy, rr = self.get_ui()
-for jx, jy, kx, ky, lb in ((mx, my, self.move_kx, self.move_ky, "MOVE"), (lx, ly, self.look_kx, self.look_ky, "LOOK")):
-Color(1, 1, 1, 0.22); Ellipse(pos=(jx - sr, jy - sr), size=(sr * 2, sr * 2))
-Color(1, 1, 1, 0.72); Ellipse(pos=(jx + kx * sr * 0.85 - kr, jy + ky * sr * 0.85 - kr), size=(kr * 2, kr * 2))
-self.txt(lb, jx, jy - sr - 18, 15, (1, 1, 1, 0.7))
-Color(0.85, 0.15, 0.15, 0.78); Ellipse(pos=(fx - fr, fy - fr), size=(fr * 2, fr * 2)); self.txt("FIRE", fx, fy, 20)
-Color(0.85, 0.65, 0.10, 0.82); Ellipse(pos=(rx - rr, ry - rr), size=(rr * 2, rr * 2)); self.txt("R", rx, ry, 20)
-Color(0.20, 0.55, 0.90, 0.85); Ellipse(pos=(cx - rr, cy - rr), size=(rr * 2, rr * 2)); self.txt("C", cx, cy, 20)
-Color(0.20, 0.75, 0.35, 0.85); Ellipse(pos=(wx - rr, wy - rr), size=(rr * 2, rr * 2)); self.txt("W", wx, wy, 20)
+            self.txt(f"HP: {self.player_hp} | {self.get_zone()}", W / 2, H - 28, 18, (0.2, 1, 0.4, 1) if self.player_hp > 35 else (1, 0.25, 0.25, 1))
+            if self.rel_t > 0: self.rel_t -= 1
+            if self.cock_t > 0: self.cock_t -= 1
+            if self.shoot_flash > 0: self.shoot_flash -= 1
+            w = self.cur_w
+            gsz = min(W, H) * 0.58
+            t_idle, t_fr, t_rl, t_ck = self.tex[w]
+            gtex = t_ck if self.cock_t > 0 else (t_rl if self.rel_t > 0 else (t_fr if self.shoot_flash > 0 else t_idle))
+            Color(1, 1, 1, 1); Rectangle(texture=gtex, pos=(W / 2 - gsz / 2, 0), size=(gsz, gsz))
+            w_name = ("FISTS", "PISTOL", "SHOTGUN", "MP40 SMG", "RPG-7", "MINIGUN")[w]
+            st_txt = "CHAMBERING..." if self.cock_t > 0 else ("RELOADING..." if self.rel_t > 0 else (w_name if w == 0 else ("PRESS C (BOLT)!" if not self.w_cocked[w] else f"{w_name}: {self.w_ammo[w]}/{self.w_max[w]}")))
+            self.txt(st_txt, W / 2, H - 55, 16, (1, 0.85, 0.2, 1))
+            self.txt("+", W / 2, H / 2, 28, (0, 1, 0.5, 1))
+            if self.touch_mode:
+                sr, kr, fr, mx, my, lx, ly, fx, fy, rx, ry, cx, cy, wx, wy, rr = self.get_ui()
+                for jx, jy, kx, ky, lb in ((mx, my, self.move_kx, self.move_ky, "MOVE"), (lx, ly, self.look_kx, self.look_ky, "LOOK")):
+                    Color(1, 1, 1, 0.22); Ellipse(pos=(jx - sr, jy - sr), size=(sr * 2, sr * 2))
+                    Color(1, 1, 1, 0.72); Ellipse(pos=(jx + kx * sr * 0.85 - kr, jy + ky * sr * 0.85 - kr), size=(kr * 2, kr * 2))
+                    self.txt(lb, jx, jy - sr - 18, 15, (1, 1, 1, 0.7))
+                Color(0.85, 0.15, 0.15, 0.78); Ellipse(pos=(fx - fr, fy - fr), size=(fr * 2, fr * 2)); self.txt("FIRE", fx, fy, 20)
+                Color(0.85, 0.65, 0.10, 0.82); Ellipse(pos=(rx - rr, ry - rr), size=(rr * 2, rr * 2)); self.txt("R", rx, ry, 20)
+                Color(0.20, 0.55, 0.90, 0.85); Ellipse(pos=(cx - rr, cy - rr), size=(rr * 2, rr * 2)); self.txt("C", cx, cy, 20)
+                Color(0.20, 0.75, 0.35, 0.85); Ellipse(pos=(wx - rr, wy - rr), size=(rr * 2, rr * 2)); self.txt("W", wx, wy, 20)
+
 class WolfApp(App):
-def build(self): return WolfGame()
-if name == "main": WolfApp().run()
+    def build(self): return WolfGame()
+
+if __name__ == "__main__": WolfApp().run()
