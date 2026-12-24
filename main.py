@@ -80,6 +80,7 @@ class WolfGame(Widget):
         super().__init__(**kwargs)
         self.in_menu = True
         self.touch_mode = True
+        self.shift_lock = False
         self.lbl_cache = {}
         self.keys = set()
         self.joy_axes = [0.0, 0.0, 0.0, 0.0]
@@ -109,6 +110,7 @@ class WolfGame(Widget):
             on_joy_button_down=self.on_joy_btn_down, on_joy_button_up=self.on_joy_btn_up
         )
         Clock.schedule_interval(self.update, 1.0 / 60.0)
+
     def reset_game(self):
         self.px, self.py, self.pa, self.pitch = 1.5, 1.5, 0.0, 0.0
         self.player_hp, self.hurt_flash, self.shoot_flash, self.win_played = 100, 0, 0, False
@@ -128,7 +130,6 @@ class WolfGame(Widget):
             {"x": 21.5, "y": 26.5, "hp": 90, "b": False, "cd": 0.0},
             {"x": 20.0, "y": 20.0, "hp": 260, "b": True, "cd": 0.0}
         ]
-
     def get_ui(self):
         b = min(Window.width, Window.height)
         sr, fr, sh = max(75.0, b * 0.17), max(62.0, b * 0.14), dp(60)
@@ -179,10 +180,23 @@ class WolfGame(Widget):
             if key in (13, 32, 271):
                 self.in_menu = False
                 self.reset_game()
+                self.shift_lock = True
+                Window.show_cursor = False
+                Window.grab_mouse = True
+                self.last_mx = None
             return True
         if key == 27:
             self.in_menu = True
             self.fire_touch = None
+            self.shift_lock = False
+            Window.show_cursor = True
+            Window.grab_mouse = False
+            return True
+        if key in (303, 304):
+            self.shift_lock = not self.shift_lock
+            Window.show_cursor = not self.shift_lock
+            Window.grab_mouse = self.shift_lock
+            self.last_mx = None
             return True
         if key == 32: self.start_fire_action("key")
         elif key == 114: self.trigger_reload()
@@ -198,12 +212,21 @@ class WolfGame(Widget):
         return True
 
     def on_mouse_pos(self, win, pos):
-        if not self.in_menu and not self.touch_mode:
+        if not self.in_menu and not self.touch_mode and self.shift_lock:
+            cx, cy = Window.width * 0.5, Window.height * 0.5
             if self.last_mx is not None:
                 dx, dy = pos[0] - self.last_mx, pos[1] - self.last_my
-                self.pa += dx * 0.0045
-                max_p = Window.height * 0.45
-                self.pitch = max(-max_p, min(max_p, self.pitch - dy * 1.1))
+                if abs(dx) < Window.width * 0.4 and abs(dy) < Window.height * 0.4:
+                    self.pa += dx * 0.0045
+                    max_p = Window.height * 0.45
+                    self.pitch = max(-max_p, min(max_p, self.pitch - dy * 1.1))
+            if abs(pos[0] - cx) > Window.width * 0.25 or abs(pos[1] - cy) > Window.height * 0.25:
+                try:
+                    Window._win.set_mouse_pos(int(cx), int(cy))
+                    self.last_mx, self.last_my = cx, cy
+                    return
+                except Exception:
+                    pass
             self.last_mx, self.last_my = pos[0], pos[1]
 
     def on_joy_axis(self, win, stickid, axisid, value):
@@ -239,6 +262,11 @@ class WolfGame(Widget):
             if abs(touch.x - W / 2) < 160 and abs(touch.y - H * 0.36) < 55:
                 self.in_menu = False
                 self.reset_game()
+                if is_mouse:
+                    self.shift_lock = True
+                    Window.show_cursor = False
+                    Window.grab_mouse = True
+                    self.last_mx = None
             return True
         if is_mouse and not self.touch_mode:
             self.start_fire_action(touch.uid)
@@ -257,6 +285,7 @@ class WolfGame(Widget):
         if math.hypot(touch.x - lx, touch.y - ly) < sr * 1.45 and self.look_touch is None:
             self.look_touch = touch.uid; self.set_stick(touch.x, touch.y, False); return True
         return super().on_touch_down(touch)
+
     def on_touch_move(self, touch):
         if touch.uid == self.move_touch: self.set_stick(touch.x, touch.y, True); return True
         if touch.uid == self.look_touch: self.set_stick(touch.x, touch.y, False); return True
@@ -344,7 +373,7 @@ class WolfGame(Widget):
                 self.txt("V1.2 BUNKER EXPANSION", W / 2, H * 0.59, 16, (0.9, 0.85, 0.4, 1))
                 Color(0.85, 0.15, 0.15); Rectangle(pos=(W / 2 - 140, H * 0.36 - 42), size=(280, 84))
                 self.txt("PLAY", W / 2, H * 0.36, 30, (1, 1, 1, 1))
-                self.txt("WASD / STICK: MOVE | R: RELOAD | C: BOLT | W/TAB: WEAPON", W / 2, H * 0.18, 14, (0.75, 0.75, 0.85, 1))
+                self.txt("WASD: MOVE | SHIFT: SHIFTLOCK | R: RELOAD | C: BOLT", W / 2, H * 0.18, 14, (0.75, 0.75, 0.85, 1))
             return
 
         if self.player_hp > 0:
