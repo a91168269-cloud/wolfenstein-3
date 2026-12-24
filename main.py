@@ -1,7 +1,9 @@
 import os
+import sys
 import math
 from kivy.core.image import Image as CoreImage
-BASE = os.path.dirname(os.path.abspath(__file__))
+BASE = os.path.dirname(sys.executable) if getattr(sys, 'frozen', False) else os.path.dirname(os.path.abspath(__file__))
+
 EXT_DIR = "/storage/emulated/0/Android/data/org.wolfenstein.wolfenstein3/files"
 try:
     os.makedirs(os.path.join(EXT_DIR, "textures"), exist_ok=True)
